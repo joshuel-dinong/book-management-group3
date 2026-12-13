@@ -2,6 +2,9 @@
 
 A small PHP 8.2 and MySQL 8.0 application for managing a book catalog and its categories.
 
+This guide covers team responsibilities, pull request reviews, and useful project commands.
+
+
 ## Team Roles, Assignments & PR Reviewers
 
 | Member Name | Role | Assigned Issue(s) | Owned Files & Features | Branch Name(s) | Designated PR Reviewer |
