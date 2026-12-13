@@ -1,0 +1,7 @@
+-- ============================================================================
+-- ASSIGNED TO: DELGRA, MARK DOMINIC N.
+-- BRANCH: feature/database-setup (Issue #2)
+-- TASK: Create database `book_management`, create `categories` (id, name) and
+--       `books` (id, title, author, isbn, category_id, year_published, quantity, created_at)
+--       tables, and insert sample seed data.
+-- ============================================================================
