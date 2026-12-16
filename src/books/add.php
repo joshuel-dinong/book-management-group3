@@ -25,9 +25,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ['options' => ['min_range' => 0]]) === false) {
         $errors[] = 'Quantity must be 0 or higher.';
     }
-        $isbn = str_replace(['-', ' '], '', $old['isbn']);
+
+    $isbn = str_replace(['-', ' '], '', $old['isbn']);
     if ($old['isbn'] !== '' && !preg_match('/^(\d{9}[\dXx]|\d{13})$/', $isbn)) {
         $errors[] = 'ISBN must be 10 or 13 characters.';
+    }
+
+    if (!$errors) {
+        $stmt = $pdo->prepare(
+            'INSERT INTO books (title, author, isbn, category_id, year_published, quantity)
+             VALUES (:title, :author, :isbn, :category_id, :year_published, :quantity)'
+        );
+        $stmt->execute([
+            ':title' => $old['title'],
+            ':author' => $old['author'],
+            ':isbn' => $isbn,
+            ':category_id' => (int) $old['category_id'],
+            ':year_published' => (int) $old['year_published'],
+            ':quantity' => (int) $old['quantity'],
+        ]);
+        header('Location: /index.php?status=added');
+        exit;
     }
 }
 ?>
