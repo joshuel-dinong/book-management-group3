@@ -22,6 +22,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ['options' => ['min_range' => 0]]) === false) {
         $errors[] = 'Quantity must be 0 or higher.';
     }
+        $isbn = str_replace(['-', ' '], '', $old['isbn']);
+    if ($old['isbn'] !== '' && !preg_match('/^(\d{9}[\dXx]|\d{13})$/', $isbn)) {
+        $errors[] = 'ISBN must be 10 or 13 characters.';
+    }
 }
 ?>
 <!DOCTYPE html>
