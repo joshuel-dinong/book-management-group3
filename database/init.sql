@@ -38,3 +38,25 @@ INSERT INTO categories (name) VALUES
     ('Science'),
     ('History')
 ON DUPLICATE KEY UPDATE name = VALUES(name);
+
+INSERT INTO books (title, author, isbn, category_id, year_published, quantity)
+SELECT 'Clean Code', 'Robert C. Martin', '9780132350884', id, 2008, 4
+FROM categories WHERE name = 'Programming'
+UNION ALL
+SELECT 'The Pragmatic Programmer', 'Andrew Hunt, David Thomas', '9780135957059', id, 2019, 3
+FROM categories WHERE name = 'Programming'
+UNION ALL
+SELECT 'To Kill a Mockingbird', 'Harper Lee', '9780061120084', id, 1960, 5
+FROM categories WHERE name = 'Fiction'
+UNION ALL
+SELECT 'A Brief History of Time', 'Stephen Hawking', '9780553380163', id, 1988, 2
+FROM categories WHERE name = 'Science'
+UNION ALL
+SELECT 'Sapiens: A Brief History of Humankind', 'Yuval Noah Harari', '9780062316097', id, 2014, 4
+FROM categories WHERE name = 'History'
+ON DUPLICATE KEY UPDATE
+    title = VALUES(title),
+    author = VALUES(author),
+    category_id = VALUES(category_id),
+    year_published = VALUES(year_published),
+    quantity = VALUES(quantity);
