@@ -1,7 +1,33 @@
 <?php
-// ============================================================================
-// ASSIGNED TO: DEJAYCO, LESLIE MAE E.
-// BRANCH: feature/add-book (Issue #4)
-// TASK: Build Add Book form (title, author, ISBN, category dropdown,
-//       year published, quantity), server-side validation, and PDO INSERT query.
-// ============================================================================
+$old = [
+    'title' => '', 'author' => '', 'isbn' => '',
+    'category_id' => '', 'year_published' => '', 'quantity' => '',
+];
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Book</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+    <h1>Add Book</h1>
+    <p><a href="/index.php">Back to All Books</a></p>
+
+    <form method="post" action="">
+        <p><label>Title <input type="text" name="title" value="<?= htmlspecialchars($old['title']) ?>" required></label></p>
+        <p><label>Author <input type="text" name="author" value="<?= htmlspecialchars($old['author']) ?>" required></label></p>
+        <p><label>ISBN <input type="text" name="isbn" value="<?= htmlspecialchars($old['isbn']) ?>" required></label></p>
+        <p><label>Category
+            <select name="category_id" required>
+                <option value="">Select category</option>
+            </select>
+        </label></p>
+        <p><label>Year Published <input type="number" name="year_published" value="<?= htmlspecialchars($old['year_published']) ?>" required></label></p>
+        <p><label>Quantity <input type="number" name="quantity" min="0" value="<?= htmlspecialchars($old['quantity']) ?>" required></label></p>
+        <button type="submit">Add Book</button>
+    </form>
+</body>
+</html>
