@@ -5,6 +5,9 @@ $old = [
 ];
 $errors = [];
 
+require_once __DIR__ . '/../config/db.php';
+$categories = $pdo->query('SELECT id, name FROM categories ORDER BY name')->fetchAll();
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($old as $field => $value) {
         $old[$field] = trim((string) ($_POST[$field] ?? ''));
@@ -49,6 +52,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <p><label>Category
             <select name="category_id" required>
                 <option value="">Select category</option>
+                <?php foreach ($categories as $category): ?>
+                    <option value="<?= (int) $category['id'] ?>" <?= $old['category_id'] === (string) $category['id'] ? 'selected' : '' ?>><?= htmlspecialchars($category['name']) ?></option>
+                <?php endforeach; ?>
             </select>
         </label></p>
         <p><label>Year Published <input type="number" name="year_published" value="<?= htmlspecialchars($old['year_published']) ?>" required></label></p>
