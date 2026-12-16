@@ -3,6 +3,26 @@ $old = [
     'title' => '', 'author' => '', 'isbn' => '',
     'category_id' => '', 'year_published' => '', 'quantity' => '',
 ];
+$errors = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    foreach ($old as $field => $value) {
+        $old[$field] = trim((string) ($_POST[$field] ?? ''));
+        if ($old[$field] === '') {
+            $errors[] = ucfirst(str_replace('_', ' ', $field)) . ' is required.';
+        }
+    }
+
+    if ($old['year_published'] !== '' && filter_var($old['year_published'], FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1, 'max_range' => (int) date('Y')]]) === false) {
+        $errors[] = 'Enter a valid year published.';
+    }
+
+    if ($old['quantity'] !== '' && filter_var($old['quantity'], FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 0]]) === false) {
+        $errors[] = 'Quantity must be 0 or higher.';
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -15,7 +35,9 @@ $old = [
 <body>
     <h1>Add Book</h1>
     <p><a href="/index.php">Back to All Books</a></p>
-
+<?php foreach ($errors as $error): ?>
+        <p role="alert"><?= htmlspecialchars($error) ?></p>
+    <?php endforeach; ?>
     <form method="post" action="">
         <p><label>Title <input type="text" name="title" value="<?= htmlspecialchars($old['title']) ?>" required></label></p>
         <p><label>Author <input type="text" name="author" value="<?= htmlspecialchars($old['author']) ?>" required></label></p>
