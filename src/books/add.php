@@ -32,20 +32,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errors) {
-        $stmt = $pdo->prepare(
-            'INSERT INTO books (title, author, isbn, category_id, year_published, quantity)
-             VALUES (:title, :author, :isbn, :category_id, :year_published, :quantity)'
-        );
-        $stmt->execute([
-            ':title' => $old['title'],
-            ':author' => $old['author'],
-            ':isbn' => $isbn,
-            ':category_id' => (int) $old['category_id'],
-            ':year_published' => (int) $old['year_published'],
-            ':quantity' => (int) $old['quantity'],
-        ]);
-        header('Location: /index.php?status=added');
-        exit;
+        try {
+            $stmt = $pdo->prepare(
+                'INSERT INTO books (title, author, isbn, category_id, year_published, quantity)
+                 VALUES (:title, :author, :isbn, :category_id, :year_published, :quantity)'
+            );
+            $stmt->execute([
+                ':title' => $old['title'],
+                ':author' => $old['author'],
+                ':isbn' => $isbn,
+                ':category_id' => (int) $old['category_id'],
+                ':year_published' => (int) $old['year_published'],
+                ':quantity' => (int) $old['quantity'],
+            ]);
+            header('Location: /index.php?status=added');
+            exit;
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {
+                $errors[] = 'A book with this ISBN already exists.';
+            } else {
+                $errors[] = 'Could not save the book. Please try again.';
+            }
+        }
     }
 }
 ?>
