@@ -9,11 +9,12 @@ This guide covers team responsibilities, pull request reviews, and useful projec
 
 | Member Name | Role | Assigned Issue(s) | Owned Files & Features | Branch Name(s) | Designated PR Reviewer |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **DINONG, JOSHUEL M.** | Project Lead / Repo Maintainer & DevOps | Issue #1, Issue #5 | Repo & Docker setup (`Dockerfile`, `docker-compose.yml`, `.env.example`, `.gitignore`), Book List & Search/Filter (`src/index.php`, `src/books/list.php`) | `feature/docker-setup`, `feature/list-search-books` | **EVANGELISTA, WILM AAROS A.** |
+| **DINONG, JOSHUEL M.** | Project Lead / Repo Maintainer, DevOps & QA | Issue #1, Issue #5, Issue #8 | Repo & Docker setup (`Dockerfile`, `docker-compose.yml`, `.env.example`, `.gitignore`), Book List & Search/Filter (`src/index.php`, `src/books/list.php`), `PLAN.md`, QA Testing, `README.md` screenshots & Merge Conflict Log (PR #17) | `feature/docker-setup`, `feature/list-search-books`, `feature/add-plan-md`, `feature/qa-docs`, `feature/conflict-a`, `feature/conflict-b` | **EVANGELISTA, WILM AAROS A.** |
 | **DELGRA, MARK DOMINIC N.** | Database Engineer & Categories Developer | Issue #2, Issue #3 | Database schema & seed data (`database/init.sql`), PDO connection (`src/config/db.php`), Manage Categories (`src/categories/index.php`) | `feature/database-setup`, `feature/categories` | **DEJAYCO, LESLIE MAE E.** |
 | **DEJAYCO, LESLIE MAE E.** | Backend Developer (Create) | Issue #4 | Add Book form, server-side validation, and PDO insert query (`src/books/add.php`) | `feature/add-book` | **ESTORES, KATELYN SHERRELL P.** |
 | **ESTORES, KATELYN SHERRELL P.** | Backend Developer (Update) | Issue #6 | Edit Book pre-filled form, category dropdown, and PDO update query (`src/books/edit.php`) | `feature/edit-book` | **DELGRA, MARK DOMINIC N.** |
-| **EVANGELISTA, WILM AAROS A.** | Backend & Frontend/UI Developer (Delete & Styling) | Issue #7 | Delete Book confirmation (`src/books/delete.php`), shared layout/CSS/JS (`src/includes/`, `src/assets/`), `README.md` screenshots & Merge Conflict Log | `feature/delete-book`, `feature/ui-styling` | **DINONG, JOSHUEL M.** |
+| **EVANGELISTA, WILM AAROS A.** | Backend & Frontend/UI Developer (Delete & Styling) | Issue #7 | Delete Book confirmation (`src/books/delete.php`), shared layout/CSS/JS (`src/includes/`, `src/assets/`) | `feature/delete-book`, `feature/ui-styling` | **DINONG, JOSHUEL M.** |
+
 
 ---
 
