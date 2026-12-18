@@ -1,4 +1,3 @@
-
 <?php
 // ============================================================================
 // ASSIGNED TO: ESTORES, KATELYN SHERRELL P.
@@ -9,12 +8,10 @@
 
 require_once __DIR__ . '/../config/db.php';
 
-// Check if database connection is available
 if (!isset($pdo) || !($pdo instanceof PDO)) {
     die('Database connection is not available.');
 }
 
-// Get book ID from URL
 $bookId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
 if (!$bookId || $bookId <= 0) {
@@ -22,119 +19,160 @@ if (!$bookId || $bookId <= 0) {
 }
 
 $errors = [];
-$success = '';
 $categories = [];
 
-// Fetch all categories for the dropdown
-$categoryStatement = $pdo->prepare(
-    'SELECT id, name FROM categories ORDER BY name'
-);
-$categoryStatement->execute();
-$categories = $categoryStatement->fetchAll(PDO::FETCH_ASSOC);
+try {
+    // Fetch categories using a prepared statement.
+    $categoryStatement = $pdo->prepare(
+        'SELECT id, name FROM categories ORDER BY name'
+    );
+    $categoryStatement->execute();
+    $categories = $categoryStatement->fetchAll(PDO::FETCH_ASSOC);
 
-// Fetch existing book information
-$bookStatement = $pdo->prepare(
-    'SELECT id, title, author, isbn, category_id, year_published, quantity
-     FROM books
-     WHERE id = :id'
-);
-$bookStatement->execute(['id' => $bookId]);
+    // Fetch the existing book.
+    $bookStatement = $pdo->prepare(
+        'SELECT id, title, author, isbn, category_id,
+                year_published, quantity
+         FROM books
+         WHERE id = :id'
+    );
 
-$book = $bookStatement->fetch(PDO::FETCH_ASSOC);
+    $bookStatement->execute(['id' => $bookId]);
+    $book = $bookStatement->fetch(PDO::FETCH_ASSOC);
+
+} catch (PDOException $e) {
+    error_log('Edit Book fetch error: ' . $e->getMessage());
+    die('Unable to load book information.');
+}
 
 if (!$book) {
     die('Book not found.');
 }
 
-// Handle form submission
+// Process the submitted form.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $title = trim((string) ($_POST['title'] ?? ''));
+    $author = trim((string) ($_POST['author'] ?? ''));
+    $isbn = trim((string) ($_POST['isbn'] ?? ''));
 
-    // Get submitted form values
-    $title = trim($_POST['title'] ?? '');
-    $author = trim($_POST['author'] ?? '');
-    $isbn = trim($_POST['isbn'] ?? '');
     $categoryId = filter_var(
-        $_POST['category_id'] ?? null,
+        $_POST['category_id'] ?? '',
         FILTER_VALIDATE_INT
     );
+
     $yearPublished = filter_var(
-        $_POST['year_published'] ?? null,
+        $_POST['year_published'] ?? '',
         FILTER_VALIDATE_INT
     );
+
     $quantity = filter_var(
-        $_POST['quantity'] ?? null,
+        $_POST['quantity'] ?? '',
         FILTER_VALIDATE_INT
     );
 
-    // Server-side validation
-    if ($title === '') {
-        $errors[] = 'Book title is required.';
+    // Validate title.
+    if ($title === '' || strlen($title) > 255) {
+        $errors[] = 'Book title is required and must not exceed 255 characters.';
     }
 
-    if ($author === '') {
-        $errors[] = 'Author is required.';
+    // Validate author.
+    if ($author === '' || strlen($author) > 255) {
+        $errors[] = 'Author is required and must not exceed 255 characters.';
     }
 
-    if ($isbn === '') {
-        $errors[] = 'ISBN is required.';
+    // Validate ISBN.
+    if ($isbn === '' || strlen($isbn) > 20) {
+        $errors[] = 'Please enter a valid ISBN (maximum 20 characters).';
     }
 
-    if (!$categoryId || $categoryId <= 0) {
+    // Validate category.
+    if ($categoryId === false || $categoryId <= 0) {
         $errors[] = 'Please select a valid category.';
     }
 
+    // Validate publication year (SMALLINT UNSIGNED).
     if (
         $yearPublished === false ||
-        $yearPublished < 0
+        $yearPublished < 0 ||
+        $yearPublished > 65535
     ) {
         $errors[] = 'Please enter a valid publication year.';
     }
 
-    if ($quantity === false || $quantity < 0) {
-        $errors[] = 'Quantity must be zero or greater.';
+    // Validate quantity (INT UNSIGNED).
+    if (
+        $quantity === false ||
+        $quantity < 0 ||
+        $quantity > 4294967295
+    ) {
+        $errors[] = 'Quantity must be between 0 and 4294967295.';
     }
 
-    // Check if selected category exists
+    // Check whether the selected category exists.
     if (!$errors) {
-        $checkCategory = $pdo->prepare(
+        $categoryCheck = $pdo->prepare(
             'SELECT id FROM categories WHERE id = :id'
         );
-        $checkCategory->execute(['id' => $categoryId]);
 
-        if (!$checkCategory->fetch()) {
+        $categoryCheck->execute(['id' => $categoryId]);
+
+        if (!$categoryCheck->fetch(PDO::FETCH_ASSOC)) {
             $errors[] = 'Selected category does not exist.';
         }
     }
 
-    // Update book information using PDO prepared statement
+    // Check for duplicate ISBN, excluding the current book.
     if (!$errors) {
-        $updateStatement = $pdo->prepare(
-            'UPDATE books
-             SET title = :title,
-                 author = :author,
-                 isbn = :isbn,
-                 category_id = :category_id,
-                 year_published = :year_published,
-                 quantity = :quantity
-             WHERE id = :id'
+        $isbnCheck = $pdo->prepare(
+            'SELECT id
+             FROM books
+             WHERE isbn = :isbn AND id != :id'
         );
 
-        $updateStatement->execute([
-            'title' => $title,
-            'author' => $author,
+        $isbnCheck->execute([
             'isbn' => $isbn,
-            'category_id' => $categoryId,
-            'year_published' => $yearPublished,
-            'quantity' => $quantity,
             'id' => $bookId
         ]);
 
-        // Redirect after successful update
-        header('Location: list.php?updated=1');
-        exit;
+        if ($isbnCheck->fetch(PDO::FETCH_ASSOC)) {
+            $errors[] = 'This ISBN is already assigned to another book.';
+        }
     }
 
-    // Preserve submitted values if validation fails
+    // Update the existing book.
+    if (!$errors) {
+        try {
+            $updateStatement = $pdo->prepare(
+                'UPDATE books
+                 SET title = :title,
+                     author = :author,
+                     isbn = :isbn,
+                     category_id = :category_id,
+                     year_published = :year_published,
+                     quantity = :quantity
+                 WHERE id = :id'
+            );
+
+            $updateStatement->execute([
+                'title' => $title,
+                'author' => $author,
+                'isbn' => $isbn,
+                'category_id' => $categoryId,
+                'year_published' => $yearPublished,
+                'quantity' => $quantity,
+                'id' => $bookId
+            ]);
+
+            header('Location: list.php?updated=1');
+            exit;
+
+        } catch (PDOException $e) {
+            error_log('Edit Book update error: ' . $e->getMessage());
+            $errors[] = 'Unable to update book. Please try again.';
+        }
+    }
+
+    // Preserve submitted values if validation fails.
     $book['title'] = $title;
     $book['author'] = $author;
     $book['isbn'] = $isbn;
@@ -155,13 +193,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php endif; ?>
 
 <form method="POST" action="?id=<?= (int) $bookId ?>">
-
     <div>
         <label for="title">Book Title</label>
         <input
             type="text"
             id="title"
             name="title"
+            maxlength="255"
             value="<?= htmlspecialchars($book['title'], ENT_QUOTES, 'UTF-8') ?>"
             required
         >
@@ -173,6 +211,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             type="text"
             id="author"
             name="author"
+            maxlength="255"
             value="<?= htmlspecialchars($book['author'], ENT_QUOTES, 'UTF-8') ?>"
             required
         >
@@ -184,6 +223,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             type="text"
             id="isbn"
             name="isbn"
+            maxlength="20"
             value="<?= htmlspecialchars($book['isbn'], ENT_QUOTES, 'UTF-8') ?>"
             required
         >
@@ -197,13 +237,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php foreach ($categories as $category): ?>
                 <option
                     value="<?= (int) $category['id'] ?>"
-                    <?= (int) $book['category_id'] === (int) $category['id']
-                        ? 'selected' : '' ?>
+                    <?= (int) $book['category_id'] === (int) $category['id'] ? 'selected' : '' ?>
                 >
                     <?= htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8') ?>
                 </option>
             <?php endforeach; ?>
-
         </select>
     </div>
 
@@ -214,6 +252,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             id="year_published"
             name="year_published"
             min="0"
+            max="65535"
             value="<?= htmlspecialchars((string) $book['year_published'], ENT_QUOTES, 'UTF-8') ?>"
             required
         >
@@ -226,6 +265,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             id="quantity"
             name="quantity"
             min="0"
+            max="4294967295"
             value="<?= htmlspecialchars((string) $book['quantity'], ENT_QUOTES, 'UTF-8') ?>"
             required
         >
