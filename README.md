@@ -32,7 +32,19 @@ Every Pull Request requires **at least 1 comment and 1 approval** from your desi
    git fetch origin
    git checkout <teammate-branch-name>
    docker compose up -d --build
-Open http://localhost:8080 and confirm the feature works without errors.4. Leave a Comment & Approve:Click Review changes (top right of the Files changed tab).Write at least one constructive comment (e.g., "Tested locally in Docker, prepared statements and form validation work properly.").Select Approve and click Submit review.Merge & Update the Board:Click Merge pull request $\rightarrow$ Confirm merge, then click Delete branch.Confirm the linked Issue closes automatically and move its card to Done on the Book Management Board.
+   Open http://localhost:8080 and confirm the feature works without errors.
+
+4. **Leave a Comment & Approve:**
+   - Click **Review changes** (top right of the **Files changed** tab).
+   - Write at least one constructive comment (e.g., `"Tested locally in Docker, prepared statements and form validation work properly."`).
+   - Select **Approve** and click **Submit review**.
+
+5. **Merge & Update the Board:**
+   - Click **Merge pull request** → **Confirm merge**, then click **Delete branch**.
+   - Confirm the linked Issue closes automatically and move its card to **Done** on the **Book Management Board**.
+
+---
+
 ---
 
 ### 2. Include This in Your Feature Branch Commits
