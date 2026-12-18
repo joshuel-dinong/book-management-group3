@@ -34,7 +34,7 @@ if (file_exists($headerPath) && filesize($headerPath) > 350) {
 </head>
 <body>
     <header>
-        <h1>Book Management System</h1>
+        <h1>Book Management System - Version B</h1>
         <nav>
             <a href="/index.php">All Books</a> |
             <a href="/books/add.php">Add Book</a> |
